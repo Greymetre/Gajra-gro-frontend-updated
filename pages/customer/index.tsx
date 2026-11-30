@@ -203,7 +203,7 @@ const Customer = React.forwardRef((props, ref) => {
   }, [paginationData, filterData]);
 
   // Filter drawer: KYC status counts follow every other filter, so they refresh when those change
-  const KYC_STATUSES = ["Pending", "Rejected", "Incomplete", "Approved", "All"];
+  const KYC_STATUSES = ["Pending", "Checked", "Rejected", "Incomplete", "Approved", "All"];
   const [showFilters, setShowFilters] = useState(false);
   const [kycCounts, setKycCounts] = useState<Record<string, number> | null>(null);
   const selectedKycStatuses: string[] = Array.isArray(paginationData.condition)

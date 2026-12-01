@@ -1576,6 +1576,12 @@ const Customer = React.forwardRef((props, ref) => {
                           ? new Date(item.loginAt).toLocaleString()
                           : "Never"}
                       </span>
+                      {typeof item.totalPoints === "number" ? (
+                        <>
+                          {" · "}Points:{" "}
+                          <span>{item.totalPoints.toLocaleString("en-IN")}</span>
+                        </>
+                      ) : null}
                     </div>
 
                     <div className="cl-fields">

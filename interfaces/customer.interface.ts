@@ -87,6 +87,8 @@ export interface CreateCustomerInterface {
     mechanicLevelCode?: string;
     mechanicCategoryPoints?: any;
     mechanicCategoryPeriod?: string;
+    // customer list with a KYC status filter: total credit points (the list is sorted by it)
+    totalPoints?: number | string;
     // customer detail: the same, with the totals behind it and every change of category
     loyaltyCategory?: MechanicLoyaltyCategory | null;
     loyaltyCategoryHistory?: Array<MechanicCategoryChange>;

@@ -323,6 +323,13 @@ const fetchCouponProfileDelhi = async () => {
     const month = currentDate.getMonth() + 1;
     const year = currentDate.getFullYear();
 
+    // Expire At: last date of the previous month, 3 years ahead
+    // e.g. export on 02/12/2026 -> 30/11/2029 (day 0 = last day of previous month)
+    const expiryDate = new Date(year + 3, currentDate.getMonth(), 0);
+    const expireAt = `${expiryDate.getDate().toString().padStart(2, "0")}/${(expiryDate.getMonth() + 1)
+      .toString()
+      .padStart(2, "0")}/${expiryDate.getFullYear()}`;
+
     // Array to store all rows
     let allDewasRows: ExcelRowDewas[] = [];
 
@@ -367,8 +374,8 @@ const fetchCouponProfileDelhi = async () => {
                     newRow.RCoupons = info.retailerCoupons[i].coupon; // Retailer Coupon
                 } 
 
-                // Expire At: 3 years after the packed month/year (always the last column)
-                newRow["Expire At"] = `${month.toString().padStart(2, "0")}/${(year + 3).toString()}`;
+                // Expire At: always the last column
+                newRow["Expire At"] = expireAt;
 
                 // Push the new row to the allRows array
                 allDewasRows.push(newRow);

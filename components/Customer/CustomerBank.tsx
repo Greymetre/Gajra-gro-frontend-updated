@@ -455,12 +455,14 @@ console.log("customeridcustomerid" , customerid)
     );
   };
 
+  // submitted: the document has an image or number; one never submitted can't be checked or rejected
   const renderVerifyControls = (
     verifiedTo: string,
     kycdocs: string,
-    defaultChecked?: boolean
+    defaultChecked?: boolean,
+    submitted: boolean = true
   ) => (
-    <div className="kyc-controls">
+    <div className="kyc-controls" title={submitted ? undefined : "Document not uploaded yet"}>
       <Form.Check
         type="checkbox"
         id={`kyc-checked-${kycdocs}`}
@@ -473,7 +475,7 @@ console.log("customeridcustomerid" , customerid)
               : "Sales team has checked this document (shown in SFA)"
         }
         checked={!!defaultChecked || !!docChecked(kycdocs)?.checked}
-        disabled={!!defaultChecked || !!docChecked(kycdocs)?.approved || checkingDoc === kycdocs}
+        disabled={!submitted || !!defaultChecked || !!docChecked(kycdocs)?.approved || checkingDoc === kycdocs}
         onChange={(e) => handelCustomerkycChecked(kycdocs, e.target.checked)}
       />
       <Form.Check
@@ -497,6 +499,7 @@ console.log("customeridcustomerid" , customerid)
         type="switch"
         label="Reject"
         checked={false}
+        disabled={!submitted}
         onChange={(e) => {
           const { value, checked } = e.target;
           if (checked) {
@@ -889,7 +892,8 @@ console.log("customeridcustomerid" , customerid)
           {renderVerifyControls(
             "verified.bankVerified",
             "bank",
-            kyc?.bankVerified
+            kyc?.bankVerified,
+            !!(passbookImage || customerBankInfo?.accountNo)
           )}
         </div>
         <Row className="g-3">
@@ -931,7 +935,8 @@ console.log("customeridcustomerid" , customerid)
           {renderVerifyControls(
             "verified.upiVerified",
             "upi",
-            kyc?.upiVerified
+            kyc?.upiVerified,
+            !!(upiImage || customerBankInfo?.upiNumber)
           )}
         </div>
         <Row className="g-3">

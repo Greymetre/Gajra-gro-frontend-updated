@@ -283,7 +283,7 @@ console.log("customeridcustomerid" , customerid)
       const ok = await backendCustomerkycRejected(iData).then(
         (res) => res.isError == false
       );
-      // Reject clears the document number/image on the backend, so reload all.
+      // Reject keeps the document but changes its verified / checked status, so reload all.
       if (ok) await fetchCustomerBankDetail();
       return ok;
     }

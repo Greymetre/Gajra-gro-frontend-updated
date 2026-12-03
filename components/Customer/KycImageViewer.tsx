@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Modal, Spinner } from "react-bootstrap";
+import { KycDuplicate, KycDuplicateTable } from "./KycDuplicateModal";
 
 export interface KycViewerImage {
   src: string;
@@ -128,6 +129,8 @@ const KycImageViewer = ({
   checked,
   checkedInfo,
   onCheck,
+  checkDuplicates,
+  onDuplicateBlocked,
 }: {
   show: boolean;
   onHide: () => void;
@@ -158,6 +161,13 @@ const KycImageViewer = ({
     docNo?: string,
     details?: Record<string, string>
   ) => Promise<boolean | void>;
+  /**
+   * Other customers with the same document number (the typed one, or the
+   * stored one when blank). While any exist, Verify / Checked are blocked.
+   */
+  checkDuplicates?: (docNo: string) => Promise<KycDuplicate[]>;
+  /** Called instead of Verify / Checked when the document is a duplicate. */
+  onDuplicateBlocked?: (duplicates: KycDuplicate[]) => void;
 }) => {
   const [index, setIndex] = useState(initialIndex);
   const [zoom, setZoom] = useState(2.5);
@@ -201,6 +211,39 @@ const KycImageViewer = ({
     }
   }, [numberField?.value, detailsKey]);
 
+  // Other customers who uploaded the same document number.
+  const [duplicates, setDuplicates] = useState<KycDuplicate[]>([]);
+  const [dupChecking, setDupChecking] = useState(false);
+  const dupRequest = useRef(0);
+  // Kept in a ref: the parent passes a new function on every render.
+  const checkDuplicatesRef = useRef(checkDuplicates);
+  checkDuplicatesRef.current = checkDuplicates;
+  const hasDuplicateCheck = !!checkDuplicates;
+  useEffect(() => {
+    const check = checkDuplicatesRef.current;
+    if (!show || !check) {
+      setDuplicates([]);
+      return;
+    }
+    const requestId = ++dupRequest.current;
+    setDupChecking(true);
+    // Wait for typing to pause before asking the server.
+    const timer = setTimeout(async () => {
+      try {
+        const found = await check(docNo.trim());
+        if (dupRequest.current === requestId) setDuplicates(found || []);
+      } catch (e) {
+        if (dupRequest.current === requestId) setDuplicates([]);
+      } finally {
+        if (dupRequest.current === requestId) setDupChecking(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [show, title, docNo, hasDuplicateCheck]);
+  // A different document was opened: forget the previous one's result.
+  useEffect(() => setDuplicates([]), [title]);
+  const isDuplicate = duplicates.length > 0;
+
   const current = images[index];
   const numberLocked = !!verified && !editing;
   const trimmedNo = docNo.trim();
@@ -227,6 +270,10 @@ const KycImageViewer = ({
   const run = async (
     kind: "verify" | "unverify" | "reject" | "check" | "uncheck"
   ) => {
+    if ((kind === "verify" || kind === "check") && isDuplicate) {
+      onDuplicateBlocked?.(duplicates);
+      return;
+    }
     setBusy(kind);
     try {
       const docArg = numberField ? trimmedNo : undefined;
@@ -430,6 +477,27 @@ const KycImageViewer = ({
               )
             )}
           </div>
+
+          {isDuplicate ? (
+            <div
+              className="alert alert-danger mt-3 mb-2 p-2"
+              role="alert"
+              style={{ fontSize: 13 }}
+            >
+              <strong>
+                ⚠ Already uploaded by {duplicates.length} other customer
+                {duplicates.length > 1 ? "s" : ""}.
+              </strong>{" "}
+              This document cannot be checked, approved or verified.
+              <div className="mt-2">
+                <KycDuplicateTable duplicates={duplicates} />
+              </div>
+            </div>
+          ) : dupChecking ? (
+            <p className="cd-muted-note small mt-2 mb-0">
+              Checking whether another customer uploaded this document…
+            </p>
+          ) : null}
 
           <div className="kyc-viewer-actions">
             {canVerify ? (

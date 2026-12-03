@@ -24,6 +24,7 @@ import {
   backendCustomerkycVerified,
   backendCustomerkycRejected,
   backendCustomerkycChecked,
+  backendCustomerKycDuplicates,
   backendCustomerKycUpload,
   backendGetCustomerInfo,
 } from "../../helpers/backend_helper";
@@ -45,6 +46,10 @@ import KycImageViewer, {
   KycViewerImage,
   KycViewerNumberField,
 } from "./KycImageViewer";
+import KycDuplicateModal, {
+  KycDuplicate,
+  duplicatesFromError,
+} from "./KycDuplicateModal";
 const schema = yup.object().shape({
   // gstinNo: yup.string().optional().matches(/^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[0-9]{1}[A-Z1-9]{1})?$/, 'Invalid GSTIN'),
   gstinNo: yup.string().optional(),
@@ -223,14 +228,39 @@ console.log("customeridcustomerid" , customerid)
     }
   };
 
+  // Popup: the KYC document is already uploaded by other customers (Checked / Verify blocked).
+  const [duplicatePopup, setDuplicatePopup] = useState<{
+    kycdocs?: string;
+    duplicates: KycDuplicate[];
+  } | null>(null);
+  const verifiedToDoc = (verifiedTo?: string) =>
+    (/^verified\.(\w+)Verified$/.exec(verifiedTo || "") || [])[1];
+
   // Both return true on success so the image viewer can update its status.
   const handelCustomerkycVerified = async (iData: any) => {
     if (window.confirm("Are you sure to verified this kyc?")) {
-      const ok = await backendCustomerkycVerified(iData).then(
-        (res) => res.isError == false
-      );
-      if (ok) await refreshKycStatus();
-      return ok;
+      try {
+        const ok = await backendCustomerkycVerified(iData).then(
+          (res) => res.isError == false
+        );
+        if (ok) await refreshKycStatus();
+        return ok;
+      } catch (error: any) {
+        const duplicate = duplicatesFromError(error);
+        if (duplicate) {
+          setDuplicatePopup({
+            kycdocs: duplicate.kycdocs || verifiedToDoc(iData?.verifiedTo),
+            duplicates: duplicate.duplicates,
+          });
+        } else {
+          const message = error?.response?.data?.message;
+          window.alert(
+            (Array.isArray(message) ? message.join(", ") : message) ||
+              "Could not verify this document. Please try again."
+          );
+        }
+        return false;
+      }
     }
     return false;
   };
@@ -320,6 +350,14 @@ console.log("customeridcustomerid" , customerid)
       await refreshKycStatus();
       return true;
     } catch (error: any) {
+      const duplicate = duplicatesFromError(error);
+      if (duplicate) {
+        setDuplicatePopup({
+          kycdocs: duplicate.kycdocs || kycdocs,
+          duplicates: duplicate.duplicates,
+        });
+        return false;
+      }
       const message = error?.response?.data?.message;
       window.alert(
         (Array.isArray(message) ? message.join(", ") : message) ||
@@ -1058,6 +1096,19 @@ console.log("customeridcustomerid" , customerid)
               }
             : undefined
         }
+        checkDuplicates={
+          viewer
+            ? (docNo) =>
+                backendCustomerKycDuplicates({
+                  customerid: customerid,
+                  kycdocs: viewer.doc,
+                  ...(docNo ? { docNo } : {}),
+                }).then((res: any) => (Array.isArray(res?.data) ? res.data : []))
+            : undefined
+        }
+        onDuplicateBlocked={(duplicates) =>
+          setDuplicatePopup({ kycdocs: viewer?.doc, duplicates })
+        }
         onUnverify={() =>
           handelCustomerkycUnverified({
             customerid: customerid,
@@ -1070,6 +1121,13 @@ console.log("customeridcustomerid" , customerid)
             kycdocs: viewer?.doc,
           })
         }
+      />
+
+      <KycDuplicateModal
+        show={!!duplicatePopup}
+        onHide={() => setDuplicatePopup(null)}
+        kycdocs={duplicatePopup?.kycdocs}
+        duplicates={duplicatePopup?.duplicates || []}
       />
 
       <Modal

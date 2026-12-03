@@ -108,6 +108,9 @@ export const backendCustomerkycRejected = (data) =>
   post(url.CUSTOMER_KYC_REJECTED, data);
 export const backendCustomerkycChecked = (data) =>
   post(url.CUSTOMER_KYC_CHECKED, data);
+// Other customers who uploaded the same KYC document number
+export const backendCustomerKycDuplicates = (data) =>
+  post(url.CUSTOMER_KYC_DUPLICATES, data);
 export const backendCustomerListStatus = (data) =>
   post(url.CUSTOMER_LIST_STATUS, data);
 export const backendCustomerPendingPayeeList = (data) =>

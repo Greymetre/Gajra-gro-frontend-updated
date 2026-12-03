@@ -59,12 +59,16 @@
     "@types/react-tooltip": "^4.2.4",
     "css-loader": "^6.7.3",
     "cypress": "^16.5.0",
-    "eslint": "8.36.0",
+    "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "file-loader": "^6.2.0",
     "redux-devtools-extension": "^2.13.9",
     "ts-loader": "^9.4.2",
     "typesafe-actions": "^5.1.0",
     "typescript": "^4.9.5"
+  },
+  "overrides": {
+    "postcss": "^8.5.23",
+    "flatted": "^3.5.0"
   }
 }

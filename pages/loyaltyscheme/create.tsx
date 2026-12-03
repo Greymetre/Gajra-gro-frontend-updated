@@ -154,7 +154,8 @@ const LoyaltySchemeSave = React.forwardRef((props, ref) => {
           ...initialLoyaltyScheme,
           ...scheme,
           schemeDetail: details,
-          categoryPercentages: Array.isArray(scheme.categoryPercentages) ? scheme.categoryPercentages : [],
+          // a scheme saved with the old Diamond row: that category no longer exists, so it is dropped on edit
+          categoryPercentages: Array.isArray(scheme.categoryPercentages) ? scheme.categoryPercentages.filter((r: any) => r?.category !== "Diamond") : [],
           schemeTag: scheme.schemeTag || "",
         });
       }

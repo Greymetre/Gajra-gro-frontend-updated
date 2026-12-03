@@ -22,7 +22,7 @@ const share = (s: number) => {
 };
 
 const css = `
-.mct { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.mct { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 @media (max-width: 1399px) { .mct { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .mct { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mct-tile { position: relative; text-align: left; background: #fff; border: 1px solid #eceef2; border-radius: 16px; padding: 16px 18px; overflow: hidden; cursor: pointer; transition: box-shadow .15s, transform .15s, border-color .15s; width: 100%; }

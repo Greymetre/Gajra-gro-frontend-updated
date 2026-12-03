@@ -1,10 +1,9 @@
 import React from "react";
 
 // Mechanic loyalty categories, best first, with the colours SFA uses for them
-export const MECHANIC_CATEGORIES = ["Platinum", "Diamond", "Gold", "Silver", "Bronze"];
+export const MECHANIC_CATEGORIES = ["Platinum", "Gold", "Silver", "Bronze"]; // no Diamond any more (MV-HF is Gold)
 export const MECHANIC_CATEGORY_COLOURS: { [category: string]: string } = {
   Platinum: "#475569",
-  Diamond: "#2563eb",
   Gold: "#ca8a04",
   Silver: "#8b95a5",
   Bronze: "#c2410c",

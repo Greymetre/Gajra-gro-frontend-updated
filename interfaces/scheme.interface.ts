@@ -40,7 +40,6 @@ export const defaultCategoryPercentages: CategoryPercentageInterface[] = [
   { category: "Bronze", percentage: 100 },
   { category: "Silver", percentage: 125 },
   { category: "Gold", percentage: 175 },
-  { category: "Diamond", percentage: 200 },
   { category: "Platinum", percentage: 250 },
 ];
 

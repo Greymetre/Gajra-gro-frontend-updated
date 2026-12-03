@@ -515,7 +515,7 @@ const Customer = React.forwardRef((props, ref) => {
                         disabled={categoryRefreshing}
                         className="cl-btn-outline"
                         variant="outline-light"
-                        title="Recalculate Platinum / Diamond / Gold / Silver / Bronze of every mechanic"
+                        title="Recalculate Platinum / Gold / Silver / Bronze of every mechanic"
                       >
                         {categoryRefreshing ? (
                           <>

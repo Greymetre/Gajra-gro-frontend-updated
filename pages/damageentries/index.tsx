@@ -23,6 +23,7 @@ import { ModuleAccessInterface } from '../../interfaces/setting.interface';
 import { DamageEntriesInterface } from '../../interfaces/coupon.interface';
 import moment from 'moment';
 import ApprovedModal from './modal';
+import MechanicCategoryBadge from '../../components/Customer/MechanicCategoryBadge';
 import {
   TransFilterInterface,
   TransactionDetailViewInterface,
@@ -457,6 +458,7 @@ const [resPaginateData, setResPaginateData] =
                         <div className="tx-sub">
                           {[item.contactPerson, item.mobile].filter(Boolean).join(' · ')}
                           {item.customerType ? <Badge bg={item.customerType === 'Mechanic' ? 'primary' : 'info'} className="ms-2 rd-status">{item.customerType}</Badge> : null}
+                          {item.customerType === 'Mechanic' ? <MechanicCategoryBadge category={item.mechanicCategory} className="ms-2" /> : null}
                         </div>
                       </td>
                       <td className="text-nowrap">

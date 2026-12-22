@@ -1,172 +1,158 @@
 import React, { useEffect, useState } from 'react'
 import {
+  AwardFill,
   GiftFill,
-  GraphUpArrow,
-  LightningChargeFill,
-  PersonPlusFill,
   QrCodeScan,
+  Shop,
   StarFill,
+  Stars,
   TrophyFill,
   Wallet2,
+  WrenchAdjustable,
 } from 'react-bootstrap-icons'
 import styles from './LoyaltyShowcase.module.css'
 
-// Illustrative preview for the login hero; it does not show real program data.
+// Decorative loyalty-network animation for the login hero. No data, purely visual.
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-function useCountUp(target: number, duration = 1800, delay = 0) {
-  const [value, setValue] = useState(0)
-  useEffect(() => {
-    if (prefersReducedMotion()) { setValue(target); return }
-    let raf = 0
-    let start = 0
-    const timer = setTimeout(() => {
-      const tick = (t: number) => {
-        if (!start) start = t
-        const p = Math.min((t - start) / duration, 1)
-        setValue(target * (1 - Math.pow(1 - p, 3))) // ease-out cubic
-        if (p < 1) raf = requestAnimationFrame(tick)
-      }
-      raf = requestAnimationFrame(tick)
-    }, delay)
-    return () => { clearTimeout(timer); cancelAnimationFrame(raf) }
-  }, [target, duration, delay])
-  return value
-}
-
-const EVENTS = [
-  { icon: QrCodeScan, tone: 'gold', title: 'Coupon scanned', meta: 'Retailer · Indore', value: '+120 pts' },
-  { icon: Wallet2, tone: 'green', title: 'Redemption approved', meta: 'Bank transfer', value: '₹1,500' },
-  { icon: TrophyFill, tone: 'violet', title: 'Tier upgraded', meta: 'Silver → Gold', value: 'Gold' },
-  { icon: PersonPlusFill, tone: 'blue', title: 'New mechanic enrolled', meta: 'Nagpur', value: 'KYC ✓' },
-  { icon: GiftFill, tone: 'gold', title: 'Bonus credited', meta: 'Festive campaign', value: '+500 pts' },
-] as const
-
-const BARS = [38, 52, 44, 68, 58, 82, 96]
-const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-const COINS = [
-  { left: '6%', delay: '0s', size: 22, dur: '9s' },
-  { left: '22%', delay: '3.2s', size: 16, dur: '11s' },
-  { left: '48%', delay: '1.4s', size: 20, dur: '10s' },
-  { left: '70%', delay: '5s', size: 14, dur: '12s' },
-  { left: '88%', delay: '2.4s', size: 18, dur: '9.5s' },
+// Geometry in the SVG's own units (viewBox 520 x 360); HTML overlays use the same px.
+const C = { x: 260, y: 180 }
+const NODES = [
+  { key: 'retail', x: 110, y: 70, icon: Shop, label: 'Retailers', step: 2 },
+  { key: 'mech', x: 410, y: 70, icon: WrenchAdjustable, label: 'Mechanics', step: 2 },
+  { key: 'scan', x: 110, y: 290, icon: QrCodeScan, label: 'QR scans', step: 0 },
+  { key: 'reward', x: 410, y: 290, icon: GiftFill, label: 'Rewards', step: 3 },
 ]
-
-const RING_R = 40
-const RING_C = 2 * Math.PI * RING_R
+// Points flow from partners and scans into the hub, then out to rewards.
+const PATHS = [
+  'M110,70 Q150,170 260,180',
+  'M410,70 Q370,170 260,180',
+  'M110,290 Q160,190 260,180',
+  'M260,180 Q360,190 410,290',
+]
+const ORBIT = [StarFill, TrophyFill, Wallet2, AwardFill]
+const SPARKLES = [
+  { x: 40, y: 180, d: '0s' }, { x: 200, y: 30, d: '1.2s' }, { x: 330, y: 22, d: '2.1s' },
+  { x: 490, y: 190, d: '0.6s' }, { x: 250, y: 345, d: '1.7s' }, { x: 175, y: 255, d: '2.6s' },
+  { x: 360, y: 120, d: '3.1s' }, { x: 480, y: 330, d: '0.9s' },
+]
+const STEPS = ['Scan', 'Earn', 'Level up', 'Redeem']
 
 export default function LoyaltyShowcase() {
-  const members = useCountUp(12480, 1800, 500)
-  const points = useCountUp(8.6, 1800, 650)
-  const redemptions = useCountUp(3214, 1800, 800)
-  const progress = useCountUp(72, 1600, 900)
+  const [step, setStep] = useState(0)
+  const [motion, setMotion] = useState(true)
 
-  const [eventIndex, setEventIndex] = useState(0)
   useEffect(() => {
-    if (prefersReducedMotion()) return
-    const id = setInterval(() => setEventIndex((i) => (i + 1) % EVENTS.length), 3200)
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    setMotion(!reduce)
+    if (reduce) return
+    const id = setInterval(() => setStep((s) => (s + 1) % STEPS.length), 2200)
     return () => clearInterval(id)
   }, [])
-  const event = EVENTS[eventIndex]
-  const EventIcon = event.icon
 
   return (
-    <div className={styles.stage} aria-hidden="true">
-      {COINS.map((c, i) => (
-        <span
-          key={i}
-          className={styles.coin}
-          style={{ left: c.left, width: c.size, height: c.size, animationDelay: c.delay, animationDuration: c.dur }}
-        >
-          <StarFill size={c.size * 0.45} />
-        </span>
-      ))}
+    <div className={styles.wrap} aria-hidden="true">
+      <div className={styles.stage}>
+        <svg className={styles.svg} viewBox="0 0 520 360">
+          <defs>
+            <radialGradient id="gro-dot">
+              <stop offset="0%" stopColor="#fff6c2" />
+              <stop offset="60%" stopColor="#f6c400" />
+              <stop offset="100%" stopColor="rgba(246,196,0,0)" />
+            </radialGradient>
+          </defs>
 
-      {/* Overview card */}
-      <div className={`${styles.glass} ${styles.overview}`}>
-        <div className={styles.cardHead}>
-          <span><GraphUpArrow size={14} /> Program overview</span>
-          <span className={styles.preview}><i /> Preview</span>
-        </div>
-        <div className={styles.stats}>
-          <div>
-            <strong>{Math.round(members).toLocaleString('en-IN')}</strong>
-            <small>Members</small>
-          </div>
-          <div>
-            <strong className={styles.goldText}>{points.toFixed(1)}L</strong>
-            <small>Points issued</small>
-          </div>
-          <div>
-            <strong>{Math.round(redemptions).toLocaleString('en-IN')}</strong>
-            <small>Redemptions</small>
-          </div>
-        </div>
-        <div className={styles.chart}>
-          {BARS.map((h, i) => (
-            <div key={i} className={styles.barCol}>
-              <div
-                className={`${styles.bar} ${i === BARS.length - 1 ? styles.barHot : ''}`}
-                style={{ height: `${h}%`, animationDelay: `${0.6 + i * 0.08}s` }}
-              />
-              <span>{DAYS[i]}</span>
+          {/* Orbit rings */}
+          <circle cx={C.x} cy={C.y} r="58" className={styles.ringInner} />
+          <circle cx={C.x} cy={C.y} r="95" className={styles.ringMid} />
+          <circle cx={C.x} cy={C.y} r="135" className={styles.ringOuter} />
+
+          {/* Connections */}
+          {PATHS.map((d, i) => (
+            <g key={i}>
+              <path d={d} className={styles.line} />
+              <path d={d} className={styles.flow} style={{ animationDelay: `${i * -0.4}s` }} />
+              {motion &&
+                [0, 1].map((n) => (
+                  <circle key={n} r="5" fill="url(#gro-dot)">
+                    <animateMotion
+                      dur="2.4s"
+                      repeatCount="indefinite"
+                      begin={`${i * 0.35 + n * 1.2}s`}
+                      path={d}
+                      keyPoints="0;1"
+                      keyTimes="0;1"
+                      calcMode="spline"
+                      keySplines="0.4 0 0.6 1"
+                    />
+                  </circle>
+                ))}
+            </g>
+          ))}
+
+          {/* Sparkles */}
+          {SPARKLES.map((s, i) => (
+            <path
+              key={i}
+              className={styles.sparkle}
+              style={{ animationDelay: s.d, transformOrigin: `${s.x}px ${s.y}px` }}
+              d={`M${s.x},${s.y - 6} L${s.x + 1.5},${s.y - 1.5} L${s.x + 6},${s.y} L${s.x + 1.5},${s.y + 1.5} L${s.x},${s.y + 6} L${s.x - 1.5},${s.y + 1.5} L${s.x - 6},${s.y} L${s.x - 1.5},${s.y - 1.5}Z`}
+            />
+          ))}
+        </svg>
+
+        {/* Hub */}
+        <div className={`${styles.hub} ${step === 1 ? styles.hubActive : ''}`} style={{ left: C.x, top: C.y }}>
+          <span className={styles.pulse} />
+          <span className={styles.pulse} style={{ animationDelay: '1s' }} />
+          <span className={styles.pulse} style={{ animationDelay: '2s' }} />
+          <div className={styles.coin}>
+            <div className={styles.coinFace}>
+              <Stars size={30} />
+              <b>GRO+</b>
             </div>
+          </div>
+        </div>
+
+        {/* Orbiting reward badges */}
+        <div className={styles.orbit} style={{ left: C.x, top: C.y }}>
+          {ORBIT.map((Icon, i) => (
+            <span key={i} className={styles.orbitItem} style={{ transform: `rotate(${i * 90}deg) translateX(95px)` }}>
+              <span className={styles.orbitBadge} style={{ transform: `rotate(${-i * 90}deg)` }}>
+                <span className={styles.counter}>
+                  <Icon size={13} />
+                </span>
+              </span>
+            </span>
           ))}
         </div>
+
+        {/* Network nodes */}
+        {NODES.map((n, i) => {
+          const Icon = n.icon
+          return (
+            <div
+              key={n.key}
+              className={`${styles.node} ${step === n.step ? styles.nodeActive : ''}`}
+              style={{ left: n.x, top: n.y, animationDelay: `${0.3 + i * 0.12}s` }}
+            >
+              <span className={styles.nodeIcon}><Icon size={16} /></span>
+              <span>{n.label}</span>
+            </div>
+          )
+        })}
       </div>
 
-      {/* Tier card */}
-      <div className={`${styles.glass} ${styles.tier}`}>
-        <div className={styles.ringWrap}>
-          <svg viewBox="0 0 100 100" className={styles.ring}>
-            <defs>
-              <linearGradient id="gro-ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffe27a" />
-                <stop offset="100%" stopColor="#d9a900" />
-              </linearGradient>
-            </defs>
-            <circle cx="50" cy="50" r={RING_R} className={styles.ringTrack} />
-            <circle
-              cx="50"
-              cy="50"
-              r={RING_R}
-              className={styles.ringValue}
-              strokeDasharray={RING_C}
-              strokeDashoffset={RING_C * (1 - progress / 100)}
-            />
-          </svg>
-          <div className={styles.ringLabel}>
-            <TrophyFill size={16} />
-            <strong>{Math.round(progress)}%</strong>
+      {/* Journey */}
+      <div className={styles.journey}>
+        <div className={styles.track}>
+          <span className={styles.trackFill} style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }} />
+        </div>
+        {STEPS.map((s, i) => (
+          <div key={s} className={`${styles.step} ${i <= step ? styles.stepDone : ''} ${i === step ? styles.stepActive : ''}`}>
+            <span className={styles.stepDot} />
+            <span className={styles.stepLabel}>{s}</span>
           </div>
-        </div>
-        <div className={styles.tierText}>
-          <small>Gold member</small>
-          <span>to Diamond tier</span>
-        </div>
-        <div className={styles.tierSteps}>
-          <i className={styles.done} /> <i className={styles.done} /> <i />
-        </div>
-      </div>
-
-      {/* Activity toast */}
-      <div key={eventIndex} className={`${styles.glass} ${styles.toast}`}>
-        <span className={`${styles.toastIcon} ${styles[event.tone]}`}>
-          <EventIcon size={16} />
-        </span>
-        <div className={styles.toastBody}>
-          <strong>{event.title}</strong>
-          <small>{event.meta}</small>
-        </div>
-        <span className={styles.toastValue}>{event.value}</span>
-        <span className={styles.toastTimer} />
-      </div>
-
-      {/* Small floating chip */}
-      <div className={`${styles.glass} ${styles.chip}`}>
-        <LightningChargeFill size={13} /> Instant rewards
+        ))}
       </div>
     </div>
   )

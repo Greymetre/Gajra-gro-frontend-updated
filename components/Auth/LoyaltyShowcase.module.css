@@ -1,0 +1,242 @@
+/* Animated loyalty-CRM preview for the login hero */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 380px;
+}
+
+.glass {
+  position: absolute;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+}
+
+/* ---------- Overview ---------- */
+.overview {
+  left: 0;
+  top: 46px;
+  width: 360px;
+  padding: 20px 22px 18px;
+  animation: rise 0.8s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both, bob 7s 1.2s ease-in-out infinite;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+.cardHead > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+.cardHead svg { color: #f6c400; }
+
+.preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.06);
+}
+.preview i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+  animation: ping 2s infinite;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0 16px;
+}
+.stats strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stats small { font-size: 11.5px; color: rgba(255, 255, 255, 0.5); }
+.goldText { color: #f6c400; }
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 96px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.barCol {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.barCol span { font-size: 10px; color: rgba(255, 255, 255, 0.4); }
+.bar {
+  width: 100%;
+  max-width: 26px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+  transform-origin: bottom;
+  animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.barHot {
+  background: linear-gradient(180deg, #ffe27a, #d9a900);
+  box-shadow: 0 0 20px rgba(246, 196, 0, 0.45);
+}
+
+/* ---------- Tier ring ---------- */
+.tier {
+  right: 0;
+  top: 0;
+  width: 180px;
+  padding: 18px;
+  text-align: center;
+  animation: rise 0.8s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both, bob 6s 1.4s ease-in-out infinite reverse;
+}
+.ringWrap { position: relative; width: 96px; height: 96px; margin: 0 auto 10px; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ringTrack { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 8; }
+.ringValue {
+  fill: none;
+  stroke: url(#gro-ring);
+  stroke-width: 8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(246, 196, 0, 0.5));
+}
+.ringLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.ringLabel svg { color: #f6c400; }
+.ringLabel strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.tierText small { display: block; font-size: 13px; font-weight: 600; }
+.tierText span { font-size: 11.5px; color: rgba(255, 255, 255, 0.5); }
+.tierSteps { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.tierSteps i { width: 22px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); }
+.tierSteps i.done { background: #f6c400; }
+
+/* ---------- Activity toast ---------- */
+.toast {
+  right: 10px;
+  bottom: 18px;
+  width: 300px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 14px;
+  animation: toastIn 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.toastIcon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.gold { color: #1a1300; background: linear-gradient(135deg, #ffe27a, #f6c400); }
+.green { color: #fff; background: linear-gradient(135deg, #34d399, #059669); }
+.violet { color: #fff; background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+.blue { color: #fff; background: linear-gradient(135deg, #60a5fa, #2563eb); }
+.toastBody { flex: 1; min-width: 0; }
+.toastBody strong { display: block; font-size: 13.5px; font-weight: 600; }
+.toastBody small { font-size: 11.5px; color: rgba(255, 255, 255, 0.55); }
+.toastValue { font-size: 13px; font-weight: 700; color: #f6c400; white-space: nowrap; }
+.toastTimer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #f6c400, transparent);
+  transform-origin: left;
+  animation: timer 3.2s linear both;
+}
+
+/* ---------- Chip + coins ---------- */
+.chip {
+  left: 250px;
+  top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  animation: rise 0.8s 0.6s ease both, bob 5s 1.4s ease-in-out infinite;
+}
+.chip svg { color: #f6c400; }
+
+.coin {
+  position: absolute;
+  bottom: -10px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #7a5c00;
+  background: radial-gradient(circle at 30% 30%, #fff3b0, #f6c400 55%, #b88f00);
+  box-shadow: 0 0 14px rgba(246, 196, 0, 0.5);
+  opacity: 0;
+  animation-name: coinRise;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+  pointer-events: none;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ping {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+  80%, 100% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(30px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes coinRise {
+  0% { opacity: 0; transform: translateY(0) rotateY(0deg); }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.5; }
+  100% { opacity: 0; transform: translateY(-380px) rotateY(720deg); }
+}
+
+/* Scale the composition down on narrower brand panels */
+@media (max-width: 1350px) {
+  .stage { transform: scale(0.86); transform-origin: left center; margin-bottom: -40px; }
+}
+@media (max-width: 1150px) {
+  .stage { transform: scale(0.74); margin-bottom: -90px; margin-top: -40px; }
+}
+@media (max-height: 860px) {
+  .stage { transform: scale(0.78); transform-origin: left top; margin-bottom: -84px; }
+}

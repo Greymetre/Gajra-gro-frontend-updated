@@ -14,10 +14,10 @@ import {
   Person,
   ShieldCheck,
 } from 'react-bootstrap-icons'
-import authlogin from '../../assets/images/auth/login.png'
 import whitelogo from '../../assets/logo/whitelogo.png'
 import { backendPostAuthLogin } from '../../helpers/backend_helper'
 import { setLoginAuthToken } from '../../helpers/authHelper'
+import LoyaltyShowcase from './LoyaltyShowcase'
 import styles from './LoginScreen.module.css'
 
 const schema = yup.object().shape({
@@ -101,25 +101,24 @@ export default function LoginScreen() {
       <aside className={styles.brand}>
         <div className={styles.glow} />
         <Gear className={`${styles.gear} ${styles.gearLg}`} teeth={16} />
-        <Gear className={`${styles.gear} ${styles.gearMd}`} teeth={12} />
-        <Gear className={`${styles.gear} ${styles.gearSm}`} teeth={10} />
 
         <div className={styles.brandTop}>
           <Image src={whitelogo} alt="Gajra Gears GRO+" className={styles.logo} priority />
         </div>
 
         <div className={styles.brandBody}>
-          <div className={styles.booklet}>
-            <Image src={authlogin} alt="GRO+ program information booklet" priority />
-          </div>
           <div className={styles.brandCopy}>
-            <span className={styles.eyebrow}>GRO+ Loyalty Program</span>
-            <h2>Gajra ka vishwas, aapka vikas.</h2>
+            <span className={styles.eyebrow}>GRO+ Loyalty CRM</span>
+            <h2>
+              Reward every partner,<br />
+              <span className={styles.shimmer}>grow every scan.</span>
+            </h2>
             <p>
-              Manage retailers, mechanics, rewards and redemptions for the Gajra Gears
-              partner network from one place.
+              Points, tiers, coupon scans and redemptions for every retailer and mechanic
+              in the Gajra Gears network, managed from one dashboard.
             </p>
           </div>
+          <LoyaltyShowcase />
         </div>
 
         <nav className={styles.brandLinks}>

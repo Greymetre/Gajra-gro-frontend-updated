@@ -50,6 +50,7 @@ import KycDuplicateModal, {
   KycDuplicate,
   duplicatesFromError,
 } from "./KycDuplicateModal";
+import { formatTabDate } from "./customerTabHelpers";
 const schema = yup.object().shape({
   // gstinNo: yup.string().optional().matches(/^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[0-9]{1}[A-Z1-9]{1})?$/, 'Invalid GSTIN'),
   gstinNo: yup.string().optional(),
@@ -483,10 +484,17 @@ console.log("customeridcustomerid" , customerid)
             style={{ background: "#dbeafe", color: "#1e40af", marginLeft: 6 }}
             title={[
               checkedInfo.byName ? `Checked by ${checkedInfo.byName}` : "Checked",
-              checkedInfo.at ? new Date(checkedInfo.at).toLocaleString() : "",
+              checkedInfo.at ? formatTabDate(checkedInfo.at) : "",
             ].filter(Boolean).join(" • ")}
           >
             Checked
+          </span>
+        )}
+        {/* Kept after approval / verification too, so the check date is always visible */}
+        {checkedInfo?.checked && checkedInfo?.at && (
+          <span style={{ fontSize: 12, fontWeight: 400, color: "#667085", marginLeft: 8 }}>
+            Checked on {formatTabDate(checkedInfo.at)}
+            {checkedInfo.byName ? ` by ${checkedInfo.byName}` : ""}
           </span>
         )}
       </>
@@ -1074,7 +1082,7 @@ console.log("customeridcustomerid" , customerid)
                   ? `Checked by ${docChecked(viewer.doc)?.byName}`
                   : "Checked",
                 docChecked(viewer.doc)?.at
-                  ? new Date(docChecked(viewer.doc)?.at).toLocaleString()
+                  ? formatTabDate(docChecked(viewer.doc)?.at)
                   : "",
               ]
                 .filter(Boolean)

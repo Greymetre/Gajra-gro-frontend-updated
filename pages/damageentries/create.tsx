@@ -46,6 +46,9 @@ export default function CouponSave() {
     const router = useRouter()
     //Button for disable Save and Approved button when any one button is clicked
      const [disbledButton , setDisabledButtons] = useState(false)
+     // points printed on the coupon: needed only for Approve, Save does not use them
+     const [printedPoints, setPrintedPoints] = useState('')
+     const [pointsError, setPointsError] = useState('')
      const [show, setShow] = React.useState(false);
      const [alertMessage, setAlertMessage] = React.useState({
        variant: "",
@@ -133,6 +136,7 @@ const handleFormSubmittoTransaction = async () => {
         couponGg : formik.values.couponGg ,
         createdAt : formik.values.createdAt ,
         statusType : 'Approved',
+        printedPoints : Number(printedPoints),
        }
 
 
@@ -180,6 +184,11 @@ const handleFormSubmittoTransaction = async () => {
           }, {} as Record<keyof FormValues, boolean>) // Properly typed touched object
         );
       
+        if (!(Number(printedPoints) > 0)) {
+          setPointsError('Enter the points printed on the coupon');
+          return;
+        }
+
         // Check if errors exist and trigger custom logic
         if (Object.keys(errors).length === 0) {
           handleFormSubmittoTransaction(); // Trigger your custom API logic
@@ -309,6 +318,23 @@ const handleFormSubmittoTransaction = async () => {
                                             
                                         </Form.Group>
                                    
+                                    </Col>
+                                    <Col md={7} sm={7} xs={11} lg={4} >
+                                        <Form.Group className="form-group">
+                                            <Form.Label htmlFor="printedPoints">Coupon Points (for Approve)</Form.Label>
+                                            <div className="mb-3">
+                                                <Form.Control className="mb-1"
+                                                    id="printedPoints"
+                                                    type="number"
+                                                    min={1}
+                                                    placeholder="Points printed on the coupon, e.g. 500"
+                                                    value={printedPoints}
+                                                    onChange={(e) => { setPrintedPoints(e.target.value); setPointsError('') }}
+                                                    autoComplete='off'
+                                                />
+                                                {pointsError ? <div className="text-danger">{pointsError}</div> : null}
+                                            </div>
+                                        </Form.Group>
                                     </Col>
                                 
                                 </Row>

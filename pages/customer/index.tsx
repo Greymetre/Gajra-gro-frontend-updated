@@ -314,15 +314,25 @@ const Customer = React.forwardRef((props, ref) => {
   const EXPORT_COUNTS = [20, 200, 500, 1000, 2000, 5000, 10000];
   const [exportCount, setExportCount] = useState(EXPORT_COUNTS[0]);
   const [exporting, setExporting] = useState(false);
+  // Which block of exportCount rows to download: with 20, page 1 = rows 1-20, page 2 = 21-40 ...
+  const [exportPage, setExportPage] = useState(1);
+  const exportTotal = Number(resPaginateData.totalDocs) || 0;
+  const exportTotalPages = Math.max(Math.ceil(exportTotal / exportCount), 1);
+  // Follow the list: its current page (or a changed filter/count) picks the block holding its first row
+  useEffect(() => {
+    const firstRow = (paginationData.currentPage - 1) * paginationData.recordPerPage;
+    setExportPage(Math.floor(firstRow / exportCount) + 1);
+  }, [paginationData, filterData, exportCount]);
   const handleOnExport = async () => {
     const count = exportCount;
+    const page = exportPage;
     setExporting(true);
     let rows: any[] = [];
     try {
       const res: any = await backendGetAllCustomers({
         ...filterData,
         ...paginationData,
-        currentPage: 1,
+        currentPage: page,
         recordPerPage: count,
       });
       rows = res?.data?.docs || [];
@@ -330,6 +340,11 @@ const Customer = React.forwardRef((props, ref) => {
       setExporting(false);
       return;
     }
+    if (!rows.length) {
+      setExporting(false);
+      return;
+    }
+    const firstRowNo = (page - 1) * count + 1;
     const mappedArray = await Promise.all(
       rows.map(async (customer: any) => {
         customer.createdAt = customer.createdAt
@@ -354,8 +369,11 @@ const Customer = React.forwardRef((props, ref) => {
     );
     var wb = XLSX.utils.book_new(),
       ws = XLSX.utils.json_to_sheet(mappedArray);
-    XLSX.utils.book_append_sheet(wb, ws, "Data");
-    XLSX.writeFile(wb, "customers.xlsx");
+    XLSX.utils.book_append_sheet(wb, ws, `Page ${page}`);
+    XLSX.writeFile(
+      wb,
+      `customers_page-${page}_${firstRowNo}-${firstRowNo + rows.length - 1}.xlsx`
+    );
     setExporting(false);
   };
   const handleFilterChange = async (
@@ -493,7 +511,7 @@ const Customer = React.forwardRef((props, ref) => {
                     {moduleAccess?.canExport ? (
                       <Button
                         onClick={handleOnExport}
-                        disabled={exporting}
+                        disabled={exporting || isLoading}
                         className="cl-btn-outline"
                         variant="outline-light"
                       >
@@ -574,6 +592,25 @@ const Customer = React.forwardRef((props, ref) => {
                       ))}
                     </Form.Select>
                   </Form.Group>
+                  {moduleAccess?.canExport ? (
+                    <Form.Group className="cl-show cl-export-page mb-0">
+                      <Form.Label className="mb-0">Export Page</Form.Label>
+                      <Form.Select
+                        value={exportPage}
+                        disabled={exporting || isLoading}
+                        onChange={(e: any) => setExportPage(Number(e.target.value))}
+                      >
+                        {Array.from({ length: exportTotalPages }, (_, i) => (
+                          <option key={i + 1} value={i + 1}>
+                            {`${i + 1} (${Math.min(i * exportCount + 1, exportTotal)}-${Math.min(
+                              (i + 1) * exportCount,
+                              exportTotal
+                            )})`}
+                          </option>
+                        ))}
+                      </Form.Select>
+                    </Form.Group>
+                  ) : null}
                   <div className="cl-import">
                     {moduleAccess?.canImport ? (
                       <Button

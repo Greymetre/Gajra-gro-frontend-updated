@@ -3917,6 +3917,9 @@ color:black !important;
   width: 110px;
   border-radius: 10px;
 }
+.cl-show.cl-export-page .form-select {
+  width: 190px;
+}
 .cl-import {
   margin-left: auto;
 }
